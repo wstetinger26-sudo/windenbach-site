@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сколько отпусков у тебя осталось?</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Посчитай за 10 секунд, сколько отпусков у тебя осталось.">
+<meta property="og:title" content="Сколько отпусков у тебя осталось?">
+<meta property="og:description" content="Посчитай за 10 секунд. Мне стало не по себе.">
+<style>
+:root{--bg:#0b0b0c;--card:#151517;--line:#2a2a2d;--text:#f2efe9;--dim:#9b978f;--gold:#d4af6a;--gold2:#a8843f;--off:#3a3833}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:480px;margin:0 auto;padding:22px 20px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.brand{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.lang{display:flex;gap:6px}
+.lang button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:5px 11px;font-size:13px;cursor:pointer}
+.lang button.on{border-color:var(--gold);color:var(--gold)}
+h1{font-size:31px;line-height:1.15;font-weight:700;margin-bottom:12px}
+h1 span{color:var(--gold)}
+.lead{color:var(--dim);font-size:16px;line-height:1.5;margin-bottom:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;margin-bottom:18px}
+.field{margin-bottom:22px}.field:last-child{margin-bottom:0}
+.label{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:12px}
+.val{white-space:nowrap;margin-left:12px;font-size:26px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--off);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--gold);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--gold)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:4px solid var(--bg)}
+.hint{color:var(--dim);font-size:13px;margin-top:8px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+.btn.gold{background:linear-gradient(180deg,#e2c07e,#c79c52);color:#141210}
+.btn.ghost{background:none;border:1px solid var(--gold);color:var(--gold);margin-top:10px}
+#res{display:none}
+.big{text-align:center;padding:8px 0 4px}
+.big .n{font-size:92px;font-weight:800;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.big .t{font-size:19px;margin-top:8px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 6px}
+.fact{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.fact b{display:block;font-size:22px;color:var(--text)}
+.fact small{color:var(--dim);font-size:12px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 8px;justify-content:center}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.dot.off{background:var(--off)}
+.legend{display:flex;gap:16px;justify-content:center;color:var(--dim);font-size:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;background:var(--gold)}
+.legend i.off{background:var(--off)}
+.more{color:var(--text);font-size:15px;line-height:1.5;margin-top:16px;text-align:center}
+.more b{color:var(--gold)}
+h2{font-size:21px;margin-bottom:14px}
+.q{border-left:2px solid var(--gold);padding:4px 0 4px 14px;margin-bottom:14px;font-size:16px;line-height:1.45}
+.story{font-size:16px;line-height:1.55;color:#dcd8d0}
+.story p{margin-bottom:12px}
+.sign{color:var(--gold);font-style:italic}
+.links .btn{margin-top:10px}
+.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:26px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--gold);color:#141210;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Windenbach</div>
+    <div class="lang"><button data-l="ru">RU</button><button data-l="de">DE</button></div>
+  </div>
+
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+
+  <div class="card">
+    <div class="field">
+      <div class="label"><span data-t="age"></span><span class="val" id="vAge"></span></div>
+      <input type="range" id="age" min="18" max="80" value="40">
+    </div>
+    <div class="field">
+      <div class="label"><span data-t="per"></span><span class="val" id="vPer"></span></div>
+      <input type="range" id="per" min="0" max="6" value="1">
+      <div class="hint" data-t="perHint"></div>
+    </div>
+    <div class="field">
+      <div class="label"><span data-t="until"></span><span class="val" id="vUntil"></span></div>
+      <input type="range" id="until" min="50" max="95" value="75">
+      <div class="hint" data-t="untilHint"></div>
+    </div>
+  </div>
+
+  <button class="btn gold" id="go" data-t="go"></button>
+
+  <div id="res">
+    <div class="card" style="margin-top:18px">
+      <div class="big"><div class="n" id="rN">0</div><div class="t" id="rT"></div></div>
+      <div class="dots" id="dots"></div>
+      <div class="legend"><span><i></i><span data-t="lgLeft"></span></span><span><i class="off"></i><span data-t="lgGone"></span></span></div>
+      <div class="facts">
+        <div class="fact"><b id="fYears"></b><small data-t="fYears"></small></div>
+        <div class="fact"><b id="fSummers"></b><small data-t="fSummers"></small></div>
+      </div>
+      <p class="more" id="more"></p>
+    </div>
+
+    <button class="btn gold" id="share" data-t="share"></button>
+    <button class="btn ghost" id="friend" data-t="friend"></button>
+
+    <div class="card" style="margin-top:22px">
+      <h2 data-t="qTitle"></h2>
+      <div class="q" data-t="q1"></div>
+      <div class="q" data-t="q2"></div>
+      <div class="q" data-t="q3"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="sTitle"></h2>
+      <div class="story" data-t="story"></div>
+      <div class="links">
+        <a class="btn gold" id="book" target="_blank" rel="noopener" data-t="book"></a>
+        <a class="btn ghost" id="tg" target="_blank" rel="noopener" data-t="tg"></a>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot" data-t="foot"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var T={
+ru:{
+ h1:'Сколько <span>отпусков</span> у тебя осталось?',
+ lead:'Три ползунка и 10 секунд. Я посчитал свои, и мне стало не по себе.',
+ age:'Сколько тебе лет',
+ per:'Сколько раз в год ты реально уезжаешь в отпуск',
+ perHint:'Честно. Не сколько хотелось бы, а сколько было в последние годы.',
+ until:'До скольки лет ты хочешь путешествовать',
+ untilHint:'Пока есть силы ходить, плавать и подниматься в горы.',
+ go:'Посчитать',
+ lgLeft:'годы впереди', lgGone:'годы позади',
+ fYears:'лет для путешествий впереди', fSummers:'взрослых лет уже позади',
+ share:'Сохранить картинку для сторис',
+ friend:'Отправить другу',
+ qTitle:'А теперь честно ответь себе',
+ q1:'Когда ты в последний раз был в отпуске, о котором действительно мечтал?',
+ q2:'Если через пять лет всё будет ровно так, как сейчас, тебя это устроит?',
+ q3:'Что тебя останавливает прямо сейчас?',
+ sTitle:'Почему я это посчитал',
+ story:'<p>Я вырос в деревне в Казахстане. Впервые увидел море только в двадцать лет, в Турции. Это впечатление невозможно забыть.</p><p>Потом у меня была своя фирма, и каждый год отпуск становился короче. А потом его просто не стало. Я мечтал увидеть Гавайи и рисовые поля в Азии, а видел только работу.</p><p>В этом году я закрыл фирму, и мы всей семьёй переехали на юг Италии. Всю историю я написал в короткой книге. Она читается за один вечер.</p><p class="sign">Владимир Винденбах</p>',
+ book:'📖 Читать книгу «Время пришло»',
+ tg:'Мой Telegram-канал',
+ foot:'Это простая арифметика: возраст, сколько раз в год ты уезжаешь и до какого возраста хочешь путешествовать. Никаких данных не сохраняем.',
+ toastSaved:'Картинка сохранена', toastCopied:'Ссылка скопирована',
+ cardTop:'У МЕНЯ ОСТАЛОСЬ', cardDots:'каждая точка — год, золотые ещё впереди', cardAsk:'А сколько у тебя?', cardSub:function(a,u){return 'мне '+a+', путешествовать хочу до '+u},
+ shareText:'Я посчитал, сколько отпусков у меня осталось. Посчитай свои:',
+ title:'Сколько отпусков у тебя осталось?',
+ word:function(n){var a=n%10,b=n%100;if(a==1&&b!=11)return 'отпуск';if(a>=2&&a<=4&&(b<12||b>14))return 'отпуска';return 'отпусков'},
+ left:function(n){var a=n%10,b=n%100;return (a==1&&b!=11)?'остался':'осталось'},
+ perWord:function(p){return p==0?'ни разу':p==1?'1 раз':(p<5?p+' раза':p+' раз')},
+ more:function(n,p,u){
+   if(p==0) return 'Сейчас ни одного. Даже <b>один отпуск в год</b> дал бы тебе <b>'+n+'</b>.';
+   return 'Каждый год без отпуска забирает <b>'+p+'</b> из них. А если ездить на один раз в год больше, их будет <b>'+n+'</b>.'},
+ none:'Возраст уже больше, чем граница. Сдвинь её вправо: путешествовать можно в любом возрасте.'
+},
+de:{
+ h1:'Wie viele <span>Urlaube</span> hast du noch?',
+ lead:'Drei Regler und 10 Sekunden. Ich habe meine gezählt, und mir wurde mulmig.',
+ age:'Wie alt bist du',
+ per:'Wie oft im Jahr fährst du wirklich in Urlaub',
+ perHint:'Ehrlich. Nicht wie oft du willst, sondern wie oft es in den letzten Jahren war.',
+ until:'Bis zu welchem Alter willst du reisen',
+ untilHint:'Solange du laufen, schwimmen und auf Berge steigen kannst.',
+ go:'Berechnen',
+ lgLeft:'Jahre vor dir', lgGone:'Jahre hinter dir',
+ fYears:'Reisejahre vor dir', fSummers:'Erwachsenenjahre schon vorbei',
+ share:'Bild für die Story speichern',
+ friend:'An Freund senden',
+ qTitle:'Und jetzt antworte dir ehrlich',
+ q1:'Wann warst du zuletzt in einem Urlaub, von dem du wirklich geträumt hast?',
+ q2:'Wenn in fünf Jahren alles genau so ist wie jetzt, bist du damit zufrieden?',
+ q3:'Was hält dich gerade jetzt zurück?',
+ sTitle:'Warum ich das ausgerechnet habe',
+ story:'<p>Ich bin in einem Dorf in Kasachstan aufgewachsen. Das Meer habe ich zum ersten Mal mit zwanzig gesehen, in der Türkei. Diesen Moment vergisst man nie.</p><p>Später hatte ich meine eigene Firma, und jedes Jahr wurde der Urlaub kürzer. Irgendwann gab es ihn einfach nicht mehr. Ich träumte von Hawaii und den Reisfeldern in Asien und sah nur Arbeit.</p><p>Dieses Jahr habe ich die Firma geschlossen, und wir sind als Familie nach Süditalien gezogen. Die ganze Geschichte steht in einem kurzen Buch. Du liest es an einem Abend.</p><p class="sign">Wladimir Windenbach</p>',
+ book:'📖 Buch „Die Zeit ist gekommen“ lesen',
+ tg:'Meine Website',
+ foot:'Das ist einfache Rechnung: Alter, wie oft du im Jahr verreist und bis zu welchem Alter du reisen willst. Es werden keine Daten gespeichert.',
+ toastSaved:'Bild gespeichert', toastCopied:'Link kopiert',
+ cardTop:'ICH HABE NOCH', cardDots:'jeder Punkt ein Jahr, die goldenen liegen vor mir', cardAsk:'Und wie viele hast du?', cardSub:function(a,u){return 'ich bin '+a+', reisen will ich bis '+u},
+ shareText:'Ich habe gezählt, wie viele Urlaube ich noch habe. Zähl deine:',
+ title:'Wie viele Urlaube hast du noch?',
+ word:function(n){return n==1?'Urlaub':'Urlaube'},
+ left:function(){return ''},
+ perWord:function(p){return p==0?'nie':p==1?'1×':p+'×'},
+ more:function(n,p,u){
+   if(p==0) return 'Im Moment keinen. Schon <b>ein Urlaub im Jahr</b> wären <b>'+n+'</b>.';
+   return 'Jedes Jahr ohne Urlaub nimmt dir <b>'+p+'</b> davon. Mit einer Reise mehr im Jahr wären es <b>'+n+'</b>.'},
+ none:'Dein Alter liegt schon über der Grenze. Schieb sie nach rechts: reisen kann man in jedem Alter.'
+}};
+var LINKS={ru:{book:'https://drive.google.com/file/d/1ReCE-UkjF006wV_vktv7XbdvkiqxT0Pg/view',tg:'https://t.me/windenbach'},
+           de:{book:'https://windenbach.com/book/die-zeit-ist-gekommen.pdf',tg:'https://windenbach.com/de'}};
+var q=new URLSearchParams(location.search);
+var L=q.get('lang')||((navigator.language||'').toLowerCase().indexOf('de')==0?'de':'ru');
+if(!T[L])L='ru';
+var $=function(id){return document.getElementById(id)};
+var age=$('age'),per=$('per'),until=$('until'),last=null;
+
+function apply(){
+  var t=T[L];document.documentElement.lang=L;document.title=t.title;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.innerHTML=t[e.dataset.t]});
+  document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l==L)});
+  $('book').href=LINKS[L].book;$('tg').href=LINKS[L].tg;
+  labels();if(last)calc(true);
+}
+function labels(){$('vAge').textContent=age.value;$('vPer').textContent=T[L].perWord(+per.value);$('vUntil').textContent=until.value}
+function calc(silent){
+  var t=T[L],a=+age.value,p=+per.value,u=+until.value;
+  var years=Math.max(0,u-a),n=years*p;
+  last={a:a,p:p,u:u,n:n,years:years};
+  $('res').style.display='block';
+  if(years==0){$('rN').textContent='—';$('rT').textContent='';$('more').innerHTML=t.none;$('dots').innerHTML='';}
+  else{
+    $('rN').textContent=n;
+    $('rT').textContent=(L=='ru'?t.word(n)+' '+t.left(n):t.word(n)+' übrig');
+    $('more').innerHTML=p==0?t.more(years,0,u):t.more(years*(p+1),p,u);
+  }
+  $('fYears').textContent=years;$('fSummers').textContent=Math.max(0,a-18);
+  // dots: life from 18 to "until": each year one dot, gold = remaining
+  var d=$('dots'),total=Math.max(1,u-18),gone=Math.min(total,Math.max(0,a-18)),h='';
+  for(var i=0;i<total;i++)h+='<span class="dot'+(i<gone?' off':'')+'"></span>';
+  d.innerHTML=years?h:'';
+  if(!silent)$('res').scrollIntoView({behavior:'smooth'});
+}
+function toast(m){var e=$('toast');e.textContent=m;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2200)}
+
+function cardBlob(cb){
+  var t=T[L],r=last,c=document.createElement('canvas');c.width=1080;c.height=1920;var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#141312');g.addColorStop(1,'#060606');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.strokeStyle='#d4af6a';x.lineWidth=3;x.strokeRect(60,60,960,1800);
+  x.textAlign='center';x.fillStyle='#d4af6a';x.font='600 34px -apple-system,Arial';x.fillText('W I N D E N B A C H',540,170);
+  x.fillStyle='#f2efe9';x.font='700 70px -apple-system,Arial';x.fillText(t.cardTop,540,520);
+  x.fillStyle='#d4af6a';x.font='800 330px -apple-system,Arial';x.fillText(r.years?r.n:'—',540,860);
+  x.fillStyle='#f2efe9';x.font='700 80px -apple-system,Arial';x.fillText(L=='ru'?t.word(r.n).toUpperCase():(t.word(r.n)+'').toUpperCase(),540,980);
+  x.fillStyle='#9b978f';x.font='400 44px -apple-system,Arial';x.fillText(t.cardSub(r.a,r.u),540,1060);
+  // dots
+  var total=Math.max(1,r.u-18),gone=Math.min(total,Math.max(0,r.a-18)),cols=12,s=58,ox=540-(cols-1)*s/2,oy=1170;
+  for(var i=0;i<total;i++){x.beginPath();x.arc(ox+(i%cols)*s,oy+Math.floor(i/cols)*s,20,0,7);x.fillStyle=i<gone?'#3a3833':'#d4af6a';x.fill()}
+  var rows=Math.ceil(total/cols);x.fillStyle='#9b978f';x.font='400 36px -apple-system,Arial';x.fillText(t.cardDots,540,oy+rows*s+40);
+  x.fillStyle='#f2efe9';x.font='700 62px -apple-system,Arial';x.fillText(t.cardAsk,540,1760);
+  c.toBlob(cb,'image/png');
+}
+$('share').onclick=function(){
+  if(!last)return;
+  cardBlob(function(b){
+    var f=new File([b],'otpusk.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='otpusk.png';a.click();toast(T[L].toastSaved);
+  });
+};
+$('friend').onclick=function(){
+  var url=location.href.split('?')[0]+'?lang='+L,txt=T[L].shareText;
+  if(navigator.share){navigator.share({title:T[L].title,text:txt,url:url}).catch(function(){});return}
+  if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+url);toast(T[L].toastCopied)}
+};
+[age,per,until].forEach(function(e){e.oninput=function(){labels();if(last)calc(true)}});
+$('go').onclick=function(){calc(false)};
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){L=b.dataset.l;apply()}});
+apply();
+</script>
+</body>
+</html>
